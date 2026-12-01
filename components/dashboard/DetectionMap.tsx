@@ -3,24 +3,27 @@
 import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMap, LayerGroup, GeoJSON as LeafletGeoJSON } from "leaflet";
 import type { AisVessel, CeruleanSlick, GfwSarDetection, SarScene } from "@/lib/maritime/real-data";
+import type { SarDetection } from "@/types/maritime";
 
 type DetectionMapProps = {
   sarScenes: SarScene[];
   sarDetections: GfwSarDetection[];
   ceruleanSlicks: CeruleanSlick[];
   aisVessels: AisVessel[];
-  layers: { swaths: boolean; cerulean: boolean; gfw: boolean; ais: boolean };
-  onToggle: (layer: "swaths" | "cerulean" | "gfw" | "ais") => void;
+  referenceCases: SarDetection[];
+  layers: { swaths: boolean; cerulean: boolean; gfw: boolean; ais: boolean; reference: boolean };
+  onToggle: (layer: "swaths" | "cerulean" | "gfw" | "ais" | "reference") => void;
 };
 
 const safe = (value: string) => value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]!);
-export function DetectionMap({ sarScenes, sarDetections, ceruleanSlicks, aisVessels, layers, onToggle }: DetectionMapProps) {
+export function DetectionMap({ sarScenes, sarDetections, ceruleanSlicks, aisVessels, referenceCases, layers, onToggle }: DetectionMapProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const sceneLayerRef = useRef<LayerGroup | null>(null);
   const detectionLayerRef = useRef<LayerGroup | null>(null);
   const slickLayerRef = useRef<LayerGroup | null>(null);
   const aisLayerRef = useRef<LayerGroup | null>(null);
+  const referenceLayerRef = useRef<LayerGroup | null>(null);
   const [mapError, setMapError] = useState(false);
 
   useEffect(() => {
@@ -67,6 +70,7 @@ export function DetectionMap({ sarScenes, sarDetections, ceruleanSlicks, aisVess
       sceneLayerRef.current = null;
       detectionLayerRef.current = null;
       slickLayerRef.current = null; aisLayerRef.current = null;
+      referenceLayerRef.current = null;
     };
   }, []);
 
@@ -126,10 +130,19 @@ export function DetectionMap({ sarScenes, sarDetections, ceruleanSlicks, aisVess
     });
   }, [aisVessels, layers.ais]);
 
+  useEffect(() => {
+    const map = mapRef.current; if (!map) return;
+    void import("leaflet").then((L) => {
+      referenceLayerRef.current?.clearLayers(); const layer = L.layerGroup();
+      if (layers.reference) for (const item of referenceCases) L.circleMarker([item.lat, item.lng], { radius: 5, color: "#b9a8d4", weight: 1.5, fillColor: "#8e78b5", fillOpacity: .75 }).bindPopup(`<strong>REFERENCE TRAINING CASE</strong><br>${safe(item.sarId)} · ${safe(item.region)}<br>${safe(item.timestampUtc)}<br><small>Authored exercise data · not a live observation</small>`).addTo(layer);
+      layer.addTo(map); referenceLayerRef.current = layer;
+    });
+  }, [referenceCases, layers.reference]);
+
   return <div className="map-card">
     <div className="map-header">
       <div className="map-title-group"><span className="map-title-icon"><span className="radar-pulse" /></span><div><span className="section-kicker">INDIAN MARITIME CHART</span><h2>India Exclusive Economic Zone</h2></div></div>
-      <div className="map-header-meta">{([ ["swaths", "Sentinel-1 Swaths"], ["cerulean", "Cerulean Slicks"], ["gfw", "GFW SAR Cells"], ["ais", "AISStream Vessels"] ] as const).map(([key, label]) => <button key={key} type="button" className={`map-expand ${layers[key] ? "active" : ""}`} aria-pressed={layers[key]} onClick={() => onToggle(key)}>{label}</button>)}</div>
+      <div className="map-header-meta">{([ ["swaths", "Sentinel-1 Swaths"], ["cerulean", "Cerulean Slicks"], ["gfw", "GFW SAR Cells"], ["ais", "AISStream Vessels"], ["reference", "Reference Cases"] ] as const).map(([key, label]) => <button key={key} type="button" className={`map-expand ${layers[key] ? "active" : ""}`} aria-pressed={layers[key]} onClick={() => onToggle(key)}>{label}</button>)}</div>
     </div>
     <div className="map-canvas-wrap geographic-map-wrap">
       <div ref={hostRef} className="leaflet-map" role="application" aria-label="Interactive map of India's Exclusive Economic Zone with Sentinel-1 scene footprints" />
