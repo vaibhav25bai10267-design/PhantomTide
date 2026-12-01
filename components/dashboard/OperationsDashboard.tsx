@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import type { AisVessel, CeruleanSlick, DataSourceState, GfwSarDetection, ProviderStatus, SarScene } from "@/lib/maritime/real-data";
 import { AppShell } from "@/components/AppShell";
 import { DetectionMap } from "@/components/dashboard/DetectionMap";
+import { REFERENCE_SAR_DETECTIONS } from "@/lib/maritime/reference-data";
 
 type Payload = {
   summary: { total: number; sarScenes: number; sarDetections: number };
@@ -23,7 +24,7 @@ export default function OperationsDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshToken, setRefreshToken] = useState(0);
-  const [layers, setLayers] = useState({ swaths: true, cerulean: true, gfw: true, ais: true });
+  const [layers, setLayers] = useState({ swaths: true, cerulean: true, gfw: true, ais: true, reference: false });
   const [utcNow, setUtcNow] = useState("");
   const [clockMs, setClockMs] = useState(0);
 
@@ -69,7 +70,7 @@ export default function OperationsDashboard() {
 
     <section className="operations-grid">
       <div className="map-column">
-        <DetectionMap sarScenes={scenes} sarDetections={detections} ceruleanSlicks={slicks} aisVessels={vessels} layers={layers} onToggle={(key) => setLayers((prev) => ({ ...prev, [key]: !prev[key] }))}/>
+        <DetectionMap sarScenes={scenes} sarDetections={detections} ceruleanSlicks={slicks} aisVessels={vessels} referenceCases={REFERENCE_SAR_DETECTIONS} layers={layers} onToggle={(key) => setLayers((prev) => ({ ...prev, [key]: !prev[key] }))}/>
         <section className="contact-panel live-contacts-rail acquisition-register">
           <div className="panel-title-row"><div><span className="section-kicker">ACQUISITION REGISTER</span><h2>Sentinel-1 scenes <small>{scenes.length.toString().padStart(2, "0")}</small></h2></div></div>
           {error && <div className="inline-error">{error}<button type="button" onClick={() => { setLoading(true); setRefreshToken((n) => n + 1); }}>Retry</button></div>}

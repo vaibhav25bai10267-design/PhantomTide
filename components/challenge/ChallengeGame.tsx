@@ -4,17 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, Clock3, Download, LoaderCircle, RotateCcw, ShieldCheck, Target, Trophy, Waves } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { LeaderboardPanel } from "@/components/challenge/LeaderboardPanel";
-import { dailyMissions } from "@/components/challenge/missions";
+import { dailyMissions, MISSIONS as SCENARIOS } from "@/components/challenge/missions";
 import type { LeaderboardScore } from "@/types/leaderboard";
 import { SarCanvas } from "@/components/challenge/SarCanvas";
 import { loadSarChips, type SarChip } from "@/lib/challenge/chips";
 
 type Feedback = "hit" | "miss" | "timeout" | null;
 const LOCAL_KEY = "phantom-tide-scores";
-const MISSIONS = dailyMissions();
+const DAILY_MISSIONS = dailyMissions();
 
 export default function ChallengeGame() {
   const [missionIndex, setMissionIndex] = useState(0);
+  const [mode, setMode] = useState<"daily" | "endless">("daily");
+  const [dispatchesLeft, setDispatchesLeft] = useState(3);
   const [seconds, setSeconds] = useState(20);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
@@ -33,9 +35,11 @@ export default function ChallengeGame() {
   const [chips, setChips] = useState<SarChip[]>([]);
   const [guessPoint, setGuessPoint] = useState<{ x: number; y: number } | null>(null);
   const locked = useRef(false);
-  const mission = MISSIONS[missionIndex];
-  const accuracy = Math.round((hits / MISSIONS.length) * 100);
-  const rank = accuracy >= 80 ? "Commander" : accuracy >= 60 ? "Specialist" : "Cadet";
+  const missions = mode === "daily" ? DAILY_MISSIONS : SCENARIOS;
+  const mission = missions[missionIndex];
+  const attempts = mode === "daily" ? 5 : Math.max(1, results.length);
+  const accuracy = Math.round((hits / attempts) * 100);
+  const rank = score >= 1300 ? "Fleet Commander" : score >= 850 ? "Maritime Analyst" : score >= 400 ? "Radar Officer" : "Cadet";
 
   useEffect(() => {
     void loadSarChips().then(setChips);
@@ -52,6 +56,7 @@ export default function ChallengeGame() {
             setFeedback("timeout");
             setResults((previous) => [...previous, false]);
             setStreak(0);
+            if (mode === "endless") { if (dispatchesLeft <= 1) setFinished(true); setDispatchesLeft((left) => Math.max(0, left - 1)); }
           }
           return 0;
         }
@@ -59,7 +64,7 @@ export default function ChallengeGame() {
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [missionIndex, feedback, finished]);
+  }, [missionIndex, feedback, finished, mode, dispatchesLeft]);
 
   function handleDetect(hit: boolean, precise = false) {
     if (locked.current || feedback) return;
@@ -76,24 +81,26 @@ export default function ChallengeGame() {
     } else {
       setScore((value) => Math.max(0, value - 75));
       setStreak(0);
+      if (mode === "endless") { if (dispatchesLeft <= 1) setFinished(true); setDispatchesLeft((left) => Math.max(0, left - 1)); }
     }
   }
 
   function advance() {
-    if (missionIndex === MISSIONS.length - 1) {
+    if (mode === "daily" && missionIndex === missions.length - 1 || mode === "endless" && dispatchesLeft <= 0) {
       setFinished(true);
       setFeedback(null);
       return;
     }
-    setMissionIndex((value) => value + 1);
-    setSeconds(20);
+    setMissionIndex((value) => mode === "daily" ? value + 1 : (value + 1) % missions.length);
+    setSeconds(mode === "daily" ? 20 : Math.max(11, 22 - results.length));
     setFeedback(null);
     setAssessment(""); setGuessPoint(null);
     locked.current = false;
   }
 
-  function replay() {
-    setMissionIndex(0); setSeconds(20); setScore(0); setStreak(0); setGhosts(0); setHits(0);
+  function replay(nextMode: "daily" | "endless" = mode) {
+    setMode(nextMode);
+    setMissionIndex(0); setSeconds(nextMode === "daily" ? 20 : 22); setScore(0); setStreak(0); setGhosts(0); setHits(0); setDispatchesLeft(3);
     setResults([]); setFeedback(null); setFinished(false); setSaved(null); setSaveError(""); setAssessment(""); setGuessPoint(null);
     locked.current = false;
   }
@@ -155,12 +162,12 @@ export default function ChallengeGame() {
 
   return (
     <AppShell active="challenge" eyebrow="OPERATOR TRAINING / IMAGE INTERPRETATION" title="SAR challenge">
-      <div className="challenge-intro"><div><span className="challenge-overline"><Target size={14} /> DAILY OPS · {new Date().toISOString().slice(0,10)} · FIVE SCANS</span><p>Study each authored training scan, use AIS ping and gain controls, and locate the target before the scan window closes.</p></div><div className="challenge-intro-stat"><span>SCENARIO BANK · SFX {sfxEnabled ? "ON" : "OFF"}</span><strong>15 <small>/ 05 TODAY</small></strong><button type="button" className="text-button" onClick={() => setSfxEnabled(v => !v)}>SFX: {sfxEnabled ? "ON" : "OFF"}</button></div></div>
+      <div className="challenge-intro"><div><span className="challenge-overline"><Target size={14} /> {mode === "daily" ? `DAILY OPS · ${new Date().toISOString().slice(0,10)} · FIVE SCANS` : "ENDLESS WATCH · THREE DISPATCHES"}</span><p>Study each authored training scan, use AIS ping and gain controls, and locate the target before the scan window closes.</p><div className="challenge-mode-switch"><button type="button" aria-pressed={mode === "daily"} onClick={() => replay("daily")}>Daily 5-Scan Ops</button><button type="button" aria-pressed={mode === "endless"} onClick={() => replay("endless")}>Endless Watch</button></div></div><div className="challenge-intro-stat"><span>SCENARIO BANK · SFX {sfxEnabled ? "ON" : "OFF"}</span><strong>15 <small>/ {mode === "daily" ? "05 TODAY" : `${dispatchesLeft} DISPATCHES`}</small></strong><button type="button" className="text-button" onClick={() => setSfxEnabled(v => !v)}>SFX: {sfxEnabled ? "ON" : "OFF"}</button></div></div>
 
       {!finished ? <div className="challenge-layout">
         <div className="challenge-main">
           <div className="mission-strip">
-            <div className="mission-count"><span>DAILY OPS</span><strong>{String(missionIndex + 1).padStart(2, "0")}<small> / 05</small></strong></div>
+            <div className="mission-count"><span>{mode === "daily" ? "DAILY OPS" : `${dispatchesLeft} DISPATCHES`}</span><strong>{String(missionIndex + 1).padStart(2, "0")}<small> / {mode === "daily" ? "05" : "∞"}</small></strong></div>
             <div className="mission-info"><span className="section-kicker">{mission.sensor}</span><h2>{mission.title}</h2><p>{mission.region}</p></div>
             <div className={"mission-timer " + (seconds <= 6 ? "urgent" : "")}><Clock3 size={16} /><span><strong>00:{String(seconds).padStart(2, "0")}</strong><small>REMAINING</small></span></div>
           </div>
@@ -173,11 +180,11 @@ export default function ChallengeGame() {
             <span className="feedback-icon">{feedback === "hit" ? <Check size={17} /> : feedback === "timeout" ? <Clock3 size={17} /> : <Target size={17} />}</span>
             <div className="feedback-copy"><strong>{feedback === "hit" ? "TARGET CONFIRMED" : feedback === "timeout" ? "SCAN WINDOW EXPIRED" : "SIGNAL MISSED"}</strong><p>{mission.scientificNote}</p></div>
             {feedback === "hit" && <span className="points-earned">+{100 + seconds * 10 + (streak - 1) * 25} PTS</span>}
-            <button type="button" className="next-mission-button" onClick={advance}>{missionIndex === MISSIONS.length - 1 ? "Results" : "Next mission"} <ArrowRight size={15} /></button>
+            <button type="button" className="next-mission-button" onClick={advance}>{mode === "daily" && missionIndex === missions.length - 1 ? "Results" : "Next mission"} <ArrowRight size={15} /></button>
           </div> : <div className="challenge-hint"><ShieldCheck size={15} /><span>{mission.category === "DARK_VESSEL" ? "Look for an unmatched bright hull / wake return." : mission.category === "OIL_SLICK" ? "Look for an elongated, low-backscatter slick." : mission.category === "NATURAL_LOOKALIKE" ? "Assess the smooth patch against wind and weather." : "This sector may be clear; avoid flagging ordinary clutter."}</span><span className="time-score">SPEED BONUS + STREAK BONUS</span></div>}
 
           <div className="mission-progress" aria-label={"Mission " + (missionIndex + 1) + " of 5"}>
-            {MISSIONS.map((item, index) => <div key={item.id} className={"progress-step " + (index === missionIndex ? "current" : index < missionIndex ? results[index] ? "complete" : "missed" : "")}><span>{index < missionIndex ? results[index] ? <Check size={12} /> : "×" : String(index + 1).padStart(2, "0")}</span><small>{item.title.split(" ").slice(0, 2).join(" ")}</small></div>)}
+            {missions.slice(0, mode === "daily" ? 5 : Math.min(8, missions.length)).map((item, index) => <div key={item.id} className={"progress-step " + (index === missionIndex ? "current" : index < results.length ? results[index] ? "complete" : "missed" : "")}><span>{index < results.length ? results[index] ? <Check size={12} /> : "×" : String(index + 1).padStart(2, "0")}</span><small>{item.title.split(" ").slice(0, 2).join(" ")}</small></div>)}
           </div>
         </div>
 
@@ -187,10 +194,10 @@ export default function ChallengeGame() {
           <div className="challenge-disclaimer">TRAINING EXERCISE <span>·</span> Authored imagery, not provider scenes</div>
         </aside>
       </div> : <div className="results-layout">
-        <section className="results-card"><div className="results-top"><span className="result-emblem"><Trophy size={24} /></span><span className="section-kicker">EXERCISE COMPLETE</span></div><h2>{rank}</h2><p className="results-subtitle">Signal interpretation session complete.</p><div className="results-score">{score.toLocaleString()}<small>PTS</small></div><div className="results-stats"><div><span>ACCURACY</span><strong>{accuracy}%</strong></div><div><span>TARGETS</span><strong>{hits} <small>/ 5</small></strong></div><div><span>GHOSTS SPOTTED</span><strong>{ghosts}</strong></div></div>
+        <section className="results-card"><div className="results-top"><span className="result-emblem"><Trophy size={24} /></span><span className="section-kicker">EXERCISE COMPLETE</span></div><h2>{rank}</h2><p className="results-subtitle">Signal interpretation session complete.</p><div className="results-score">{score.toLocaleString()}<small>PTS</small></div><div className="results-stats"><div><span>ACCURACY</span><strong>{accuracy}%</strong></div><div><span>ROUNDS</span><strong>{hits} <small>/ {mode === "daily" ? "5" : results.length}</small></strong></div><div><span>GHOST VESSELS</span><strong>{ghosts}</strong></div></div>
           {!saved ? <div className="save-score-form"><label htmlFor="operator-name">ADD YOUR CALL SIGN</label><div><input id="operator-name" maxLength={24} value={playerName} onChange={(event) => setPlayerName(event.target.value)} placeholder="e.g. Coastwatch 07" /><button type="button" className="primary-button" onClick={saveScore} disabled={!playerName.trim() || saving}>{saving ? <LoaderCircle className="spin" size={16} /> : "Save score"}</button></div>{saveError && <small className="dialog-error">{saveError}</small>}</div> :
             <div className="saved-confirmation"><Check size={17} /><span>Score saved as <strong>{saved.player_name}</strong></span></div>}
-          <div className="result-actions"><button type="button" className="secondary-button" onClick={downloadCard}><Download size={15} /> Download result card</button><button type="button" className="text-button" onClick={replay}><RotateCcw size={15} /> Play again</button></div>
+          <div className="result-actions"><button type="button" className="secondary-button" onClick={downloadCard}><Download size={15} /> Download result card</button><button type="button" className="text-button" onClick={() => replay()}><RotateCcw size={15} /> Play again</button></div>
         </section>
         <aside className="results-aside"><div className="results-rank-badge"><Trophy size={30} /><span>FINAL RANK</span><strong>{rank.toUpperCase()}</strong><small>{accuracy >= 80 ? "OUTSTANDING INTERPRETATION" : accuracy >= 60 ? "SOLID SIGNAL ANALYSIS" : "KEEP TRAINING, OPERATOR"}</small></div><LeaderboardPanel refreshKey={refreshLeaderboard} /></aside>
       </div>}
