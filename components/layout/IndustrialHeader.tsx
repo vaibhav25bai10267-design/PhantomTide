@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Radar } from "lucide-react";
+import { OperatorBadge } from "@/components/layout/OperatorBadge";
 
 const menuGroups = [
   { number: "01", label: "Surveillance", id: "SYS-01", links: [["Live Radar", "/radar", "Indian EEZ SAR–AIS console"], ["Swath Coverage", "/radar", "Sentinel-1 STAC footprints"], ["Case Dossiers", "/radar", "Evidence and X-ray review"]] },
@@ -44,7 +45,7 @@ export function IndustrialHeader({ compact = false }: { compact?: boolean }) {
     </header>
     <div id="industrial-menu" className={`industrial-menu ${open ? "is-open" : ""}`} aria-hidden={!open}>
       <div className="industrial-menu-inner">
-        <div className="industrial-menu-heading"><span>PHANTOM TIDE / NAVIGATION</span><strong>SELECT<br/>WORKSPACE</strong><small>INDIAN EEZ · LIVE PROVIDER REVIEW</small></div>
+        <div className="industrial-menu-heading"><span>PHANTOM TIDE / NAVIGATION</span><strong>SELECT<br/>WORKSPACE</strong><small>INDIAN EEZ · LIVE PROVIDER REVIEW</small><OperatorBadge/></div>
         <div className="industrial-menu-groups">
           {menuGroups.map((group, index) => <section key={group.id} className="industrial-menu-group" style={{ transitionDelay: open ? `${index * 90 + 150}ms` : "0ms" }}>
             <span className="industrial-menu-index">{group.number}/ <i>{group.id}</i></span><h2>{group.label}</h2>

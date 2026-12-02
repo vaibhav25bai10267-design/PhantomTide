@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AlertTriangle, Check, Clipboard, Download, LoaderCircle, Radio, ShieldAlert, Waves, X } from "lucide-react";
 import type { MatchedContact } from "@/types/maritime";
 import { SarXraySlider } from "@/components/xray/SarXraySlider";
+import { CommunityFieldNotes } from "@/components/dashboard/CommunityFieldNotes";
 
 type Props = { contact: MatchedContact; onClose: () => void; onTriggerBlackout: (mmsi: string) => void; onTriggerSpoof: (mmsi: string) => void };
 type Dossier = { dossier: string; navicBurst: string; source: "gemini" | "fallback" };
@@ -25,7 +26,7 @@ export function DossierDialog({ contact, onClose, onTriggerBlackout, onTriggerSp
   async function generate() {
     setLoading(true); setError("");
     try {
-      const response = await fetch("/api/dossier", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contact }) });
+      const response = await fetch("/api/dossier", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contact }), signal: AbortSignal.timeout(7000) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not generate dossier.");
       setBriefing(data as Dossier);
@@ -76,6 +77,7 @@ export function DossierDialog({ contact, onClose, onTriggerBlackout, onTriggerSp
             {briefing && <><p className="dossier-text">{briefing.dossier}</p><div className="navic-burst"><div><span>NAVIC ALERT BURST</span><strong>{briefing.navicBurst}</strong></div><button type="button" onClick={copyBurst} aria-label="Copy alert burst">{copied ? <Check size={16} /> : <Clipboard size={16} />}</button></div></>}
             {error && <p className="dialog-error">{error}</p>}
           </div>
+          <CommunityFieldNotes contactId={contact.contactId} />
           <p className="disclaimer-line">AUTHORED TRAINING CASE · VERIFY ALL SIGNALS BEFORE OPERATIONAL USE</p>
         </div>
       </section>

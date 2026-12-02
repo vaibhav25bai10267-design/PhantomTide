@@ -1,17 +1,19 @@
-﻿import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createServerClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { cookies } from "next/headers";
 
-let cachedClient: SupabaseClient | null | undefined;
-
-export function getSupabaseServerClient(): SupabaseClient | null {
-  if (cachedClient !== undefined) return cachedClient;
+export async function getSupabaseServerClient(): Promise<SupabaseClient | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !anonKey) {
-    cachedClient = null;
-    return null;
-  }
-  cachedClient = createClient(url, anonKey, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  if (!url || !anonKey) return null;
+  const cookieStore = await cookies();
+  return createServerClient(url, anonKey, {
+    cookies: {
+      getAll() { return cookieStore.getAll(); },
+      setAll(cookiesToSet) {
+        try { for (const { name, value, options } of cookiesToSet) cookieStore.set(name, value, options); }
+        catch { /* Server Components cannot write cookies; proxy.ts refreshes them. */ }
+      },
+    },
   });
-  return cachedClient;
 }

@@ -5,6 +5,7 @@ import { INDIAN_MPA_REFERENCE } from "@/lib/maritime/providers/indian-mpas";
 import { fetchPointWeather } from "@/lib/maritime/real-data";
 import { haversineKm } from "@/lib/maritime/matcher";
 import { REFERENCE_SEAFOOD_BATCHES, verifySeafoodBatch } from "@/lib/maritime/esg";
+import { takeRateLimit } from "@/lib/security/rate-limit";
 
 export const runtime = "nodejs";
 const CORRIDORS = [
@@ -21,6 +22,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const rate = takeRateLimit(request, "esg-audit", 20, 60_000);
+  if (!rate.allowed) return NextResponse.json({ error: "Audit requests are temporarily rate limited." }, { status: 429, headers: { "Retry-After": String(rate.retryAfter) } });
+  if (Number(request.headers.get("content-length") ?? 0) > 12_000) return NextResponse.json({ error: "Request is too large." }, { status: 413 });
   let body: unknown; try { body = await request.json(); } catch { return NextResponse.json({ error: "Request body must be valid JSON" }, { status: 400 }); }
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Coordinates are required" }, { status: 400 });
   const data = body as Record<string, unknown>; const lat = Number(data.lat), lng = Number(data.lng), radiusKm = data.radiusKm === undefined ? 75 : Number(data.radiusKm), daysBack = data.daysBack === undefined ? 14 : Number(data.daysBack);
@@ -43,5 +47,6 @@ export async function POST(request: NextRequest) {
   const hasAlert = ceruleanSlicksInRadius.length > 0 || gfwDetectionsInRadius.length > 0 || mpasInRadius.length > 0;
   const fullCoverage = providers.every((provider) => provider.status === "live");
   const verdict = hasAlert ? "REVIEW_REQUIRED" : fullCoverage ? "CLEAR_OF_LIVE_ALERTS" : "PARTIAL_COVERAGE";
-  return NextResponse.json({ audit: { label: typeof data.label === "string" ? data.label.slice(0, 80) : null, lat, lng, radiusKm, daysBack, verdict, ceruleanSlicksInRadius, gfwDetectionsInRadius, mpasInRadius, weatherContext: meteo, providers, scopeDisclosure: "Screening result only. GFW has a multi-day reporting lag. MPA locations are approximate reference points rather than legal boundary geometries. A clear result is not a compliance certificate." } }, { headers: { "Cache-Control": "no-store, max-age=0" } });
+  const label = typeof data.label === "string" ? data.label.replace(/[<>\u0000-\u001f\u007f]/g, "").trim().slice(0, 80) : null;
+  return NextResponse.json({ audit: { label, lat, lng, radiusKm, daysBack, verdict, ceruleanSlicksInRadius, gfwDetectionsInRadius, mpasInRadius, weatherContext: meteo, providers, scopeDisclosure: "Screening result only. GFW has a multi-day reporting lag. MPA locations are approximate reference points rather than legal boundary geometries. A clear result is not a compliance certificate." } }, { headers: { "Cache-Control": "no-store, max-age=0" } });
 }

@@ -1,11 +1,11 @@
 ﻿import type { Metadata } from "next";
-import ChallengeGame from "@/components/challenge/ChallengeGame";
+import PhantomInterceptGame from "@/components/challenge/PhantomInterceptGame";
 
 export const metadata: Metadata = {
-  title: "SAR Challenge | Phantom Tide",
-  description: "A five-mission SAR image interpretation training exercise.",
+  title: "Phantom Intercept | Phantom Tide",
+  description: "A maritime situational awareness training exercise with clearly separated live observations and simulated gameplay.",
 };
 
 export default function ChallengePage() {
-  return <ChallengeGame />;
+  return <PhantomInterceptGame />;
 }
