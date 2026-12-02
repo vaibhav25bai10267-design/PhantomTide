@@ -8,7 +8,7 @@ import { OperatorBadge } from "@/components/layout/OperatorBadge";
 
 const menuGroups = [
   { number: "01", label: "Surveillance", id: "SYS-01", links: [["Live Radar", "/radar", "Indian EEZ SAR–AIS console"], ["Swath Coverage", "/radar", "Sentinel-1 STAC footprints"], ["Case Dossiers", "/radar", "Evidence and X-ray review"]] },
-  { number: "02", label: "Verification", id: "VER-02", links: [["Catch Review", "/esg", "Harvest zone spatial audit"], ["SAR Challenge", "/challenge", "Operator training"], ["How It Works", "/#how-it-works", "Four-stage review workflow"]] },
+  { number: "02", label: "Verification", id: "VER-02", links: [["Catch Review", "/esg", "Harvest zone spatial audit"], ["Phantom Intercept", "/challenge", "Live-context tactical exercise"], ["SAR Image Challenge", "/challenge/assessment", "Five-scene interpretation training"], ["How It Works", "/#how-it-works", "Four-stage review workflow"]] },
   { number: "03", label: "Architecture", id: "ARC-03", links: [["Live Telemetry API", "/api/detections", "Provider status and observations"], ["Data Sources", "/#architecture", "Sensors and provenance"]] },
 ];
 

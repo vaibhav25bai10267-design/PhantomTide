@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { ArrowRight, Check, Clock3, Download, LoaderCircle, RotateCcw, ShieldCheck, Target, Trophy, Waves } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { LeaderboardPanel } from "@/components/challenge/LeaderboardPanel";
@@ -162,6 +163,7 @@ export default function ChallengeGame() {
 
   return (
     <AppShell active="challenge" eyebrow="OPERATOR TRAINING / IMAGE INTERPRETATION" title="SAR challenge">
+      <nav className="challenge-route-switch" aria-label="Training modules"><span>TRAINING MODULES</span><Link href="/challenge">PHANTOM INTERCEPT</Link><strong aria-current="page">SAR IMAGE CHALLENGE</strong></nav>
       <div className="challenge-intro"><div><span className="challenge-overline"><Target size={14} /> {mode === "daily" ? `DAILY OPS · ${new Date().toISOString().slice(0,10)} · FIVE SCANS` : "ENDLESS WATCH · THREE DISPATCHES"}</span><p>Study each authored training scan, use AIS ping and gain controls, and locate the target before the scan window closes.</p><div className="challenge-mode-switch"><button type="button" aria-pressed={mode === "daily"} onClick={() => replay("daily")}>Daily 5-Scan Ops</button><button type="button" aria-pressed={mode === "endless"} onClick={() => replay("endless")}>Endless Watch</button></div></div><div className="challenge-intro-stat"><span>SCENARIO BANK · SFX {sfxEnabled ? "ON" : "OFF"}</span><strong>15 <small>/ {mode === "daily" ? "05 TODAY" : `${dispatchesLeft} DISPATCHES`}</small></strong><button type="button" className="text-button" onClick={() => setSfxEnabled(v => !v)}>SFX: {sfxEnabled ? "ON" : "OFF"}</button></div></div>
 
       {!finished ? <div className="challenge-layout">

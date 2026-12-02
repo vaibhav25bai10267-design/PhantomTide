@@ -208,7 +208,7 @@ export default function PhantomInterceptGame() {
       <div className="intercept-network-note"><span>SESSION PROTOCOL / SCORE INTEGRITY</span><p>Verified leaderboard entries require an authenticated operator, a signed server session, and the Supabase service key. If services are not configured, runs remain playable and are queued locally without claiming verified status.</p></div>
     </section>
     <div className="lower-leaderboard"><LeaderboardPanel refreshKey={refreshLeaderboard}/></div>
-    <div className="intercept-legacy-link">Want the five-image interpretation assessment? <Link href="/challenge/assessment">OPEN SAR ASSESSMENT <ArrowRight size={13}/></Link></div>
+    <div className="intercept-legacy-link">Want the five-scene SAR interpretation challenge? <Link href="/challenge/assessment">OPEN SAR IMAGE CHALLENGE <ArrowRight size={13}/></Link></div>
   </AppShell>;
 }
 
