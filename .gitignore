@@ -7,6 +7,11 @@ out/
 .DS_Store
 *.tsbuildinfo
 /work/
+/.agents/
+/.claude/
+/.codex/
+/.taste-skill/
+/skills-lock.json
 
 .vercel
 .env*

@@ -7,6 +7,7 @@ import type { AisVessel, CeruleanSlick, DataSourceState, GfwSarDetection, Provid
 import { AppShell } from "@/components/AppShell";
 import { DetectionMap } from "@/components/dashboard/DetectionMap";
 import { REFERENCE_SAR_DETECTIONS } from "@/lib/maritime/reference-data";
+import { WatchzonePanel } from "@/components/dashboard/WatchzonePanel";
 
 type Payload = {
   summary: { total: number; sarScenes: number; sarDetections: number };
@@ -37,6 +38,7 @@ export default function OperationsDashboard() {
 
   useEffect(() => {
     const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 8000);
     fetch("/api/detections", { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Maritime data providers are unavailable.");
@@ -44,8 +46,8 @@ export default function OperationsDashboard() {
       })
       .then((value) => { setPayload(value); setError(""); })
       .catch((cause) => { if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Could not load maritime data."); })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
-    return () => controller.abort();
+      .finally(() => { window.clearTimeout(timeout); if (!controller.signal.aborted) setLoading(false); });
+    return () => { controller.abort(); window.clearTimeout(timeout); };
   }, [refreshToken]);
 
   const scenes = payload?.sarScenes ?? [];
@@ -80,6 +82,7 @@ export default function OperationsDashboard() {
       </div>
 
       <aside className="control-column">
+        <WatchzonePanel />
         <section className="sensor-card provider-card"><div className="sensor-heading"><span className="sensor-icon"><Radio size={15}/></span><div><strong>Provider status</strong><small>Upstream connection check</small></div></div>
           {(payload?.providers ?? []).map((source) => <div className="provider-row" key={source.id}><div><strong>{source.name} <small className="provider-count">{source.count}</small></strong><small>{source.detail}</small></div><span className={`provider-state state-${source.status.replace("_", "-")}`}>{source.status === "key_required" ? "KEY REQUIRED" : source.status.toUpperCase()}</span></div>)}
         </section>

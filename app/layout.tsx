@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import "./industrial.css";
 import "./maritime-palette.css";
+import { NetworkStatus } from "@/components/layout/NetworkStatus";
 
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "700", "800", "900"], variable: "--font-inter", display: "swap" });
 
@@ -25,7 +26,7 @@ export const viewport: Viewport = { themeColor: "#03050a" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-type="software" className={`scroll-smooth ${inter.variable}`}>
-      <body>{children}</body>
+      <body><NetworkStatus />{children}</body>
     </html>
   );
 }
