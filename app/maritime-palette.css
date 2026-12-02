@@ -1,0 +1,139 @@
+/* Restore Phantom Tide's deep-ocean and orbital telemetry palette. */
+:root{
+  --industrial-black:#071018;
+  --industrial-0:#081319;
+  --industrial-1:#0d1c22;
+  --industrial-2:#102329;
+  --industrial-white:#e9eee8;
+  --industrial-muted:#91a69f;
+  --industrial-line:rgba(162,195,183,.16);
+  --ocean-mint:#6ad8bd;
+  --ocean-blue:#7db6e2;
+  --ocean-amber:#efb95d;
+  --space-rose:#ec7d7d;
+}
+body{background:#081319;color:#e9eee8}
+.industrial-home,.industrial-ui{--bg:#081319;--panel:#0d1c22;--panel2:#102329;--border:rgba(162,195,183,.16);--text:#e9eee8;--muted:#91a69f;--quiet:#637872;--mint:#6ad8bd;--amber:#efb95d;--rose:#ec7d7d;--blue:#7db6e2;background:#081319;color:#dce7e1}
+.industrial-home .industrial-header,.industrial-ui .industrial-header{color:#e9eee8}
+.industrial-header-grid{background:rgba(8,19,25,.94);border-color:var(--industrial-line)}
+.industrial-logo,.industrial-menu-toggle{color:#e9eee8}
+.industrial-logo svg,.workspace-topline svg{color:var(--ocean-mint)}
+.industrial-nav-cell{color:#91a69f}
+.industrial-nav-cell:hover,.industrial-menu-toggle:hover{background:#102329;color:#e9eee8}
+.industrial-header.is-scrolled:not(.menu-active) .industrial-logo,.industrial-header.is-scrolled:not(.menu-active) .industrial-menu-toggle{background:#081319;border-color:var(--industrial-line)}
+.burger b{background:#dce7e1}
+.industrial-menu{background:#081319;color:#e9eee8}
+.industrial-menu-heading,.industrial-menu-group>a,.industrial-menu-cta,.industrial-preview{border-color:var(--industrial-line)}
+.industrial-menu-heading>span,.industrial-menu-heading small,.industrial-menu-index,.industrial-featured>small,.industrial-featured p{color:#91a69f}
+.industrial-menu-index i,.industrial-menu-group>a small{color:#71857f}
+.industrial-menu-group>a.industrial-menu-cta{border-color:rgba(106,216,189,.55);color:#dce7e1}
+.industrial-menu-group>a.industrial-menu-cta:hover{background:#102329}
+.industrial-preview{background:radial-gradient(ellipse at 62% 61%,#1b4c55,#102329 42%,#081319 75%)}
+.industrial-preview:before,.industrial-preview:after{border-color:rgba(106,216,189,.28)}
+.industrial-preview>span{background:#6ad8bd;color:#071018}
+.preview-orbit{background:repeating-linear-gradient(165deg,transparent 0 13px,rgba(106,216,189,.07) 14px 15px)}
+.industrial-featured h2{color:#e9eee8}
+.industrial-hero{background:#071018}
+.industrial-hero-earth{opacity:.69;filter:saturate(.78) hue-rotate(3deg) contrast(1.12)}
+.industrial-hero-earth .globe-stage{background:#071018}
+.industrial-hero-earth .globe-stage-vignette{background:linear-gradient(90deg,#071018 0%,rgba(7,16,24,.8) 27%,rgba(7,16,24,.1) 75%),linear-gradient(0deg,#071018 0%,transparent 40%,rgba(7,16,24,.15) 90%)}
+.industrial-hero-scrim{background:linear-gradient(0deg,#071018 0%,transparent 32%,rgba(7,16,24,.17) 100%)}
+.industrial-hero-grid{background-image:linear-gradient(to right,rgba(106,216,189,.13) 1px,transparent 1px),linear-gradient(to bottom,rgba(106,216,189,.13) 1px,transparent 1px),radial-gradient(rgba(125,182,226,.18) .65px,transparent .65px)}
+.hero-statement h1,.hero-brief strong,.hero-route-grid a{color:#e9eee8}
+.hero-statement h1 em,.industrial-launch h2 em{color:rgba(106,216,189,.38)}
+.industrial-kicker,.hero-coordinate,.hero-brief>span,.hero-frame-note{color:#91a69f}
+.hero-brief{border-color:rgba(106,216,189,.3)}
+.hero-brief p{color:#a9bbb3}
+.hero-route-grid a{border-color:var(--industrial-line)}
+.hero-route-grid a:hover{background:#6ad8bd;color:#071018}
+.signal-marquee{background:#0a1b22;border-color:var(--industrial-line)}
+.signal-marquee-track span{color:#b8d7ce}
+.signal-marquee-track i{background:rgba(106,216,189,.4)}
+.industrial-bento-band{background:#091820}
+.industrial-bento{background:rgba(106,216,189,.14);border-color:rgba(106,216,189,.14)}
+.industrial-bento-head>span,.industrial-bento-head p{color:#91a69f}
+.industrial-bento-head h2{color:#e9eee8}
+.bento-card{background:#0d1c22;color:#e9eee8}
+.bento-card:hover{background:#d8eee7;color:#071018}
+.bento-card:hover .bento-label,.bento-card:hover small,.bento-card:hover p{color:rgba(7,16,24,.68)}
+.bento-label{color:#91a69f}
+.bento-card h3 em{color:rgba(106,216,189,.4)}
+.bento-card:hover h3 em{color:rgba(7,16,24,.3)}
+.bento-card small{color:#829b91}
+.bento-sweep{background:repeating-radial-gradient(ellipse at 55% 50%,transparent 0 26px,rgba(106,216,189,.34) 27px 28px),repeating-conic-gradient(from 0deg at 55% 50%,transparent 0 15deg,rgba(125,182,226,.12) 16deg 17deg)}
+.bento-white{background:#d9eae4;color:#081319}
+.bento-white .bento-label,.bento-white small{color:#506b61}
+.bento-white:hover{background:#0a202a;color:#e9eee8}
+.bento-white:hover .bento-label,.bento-white:hover small,.bento-white:hover p{color:#9bb9ae}
+.bento-coverage p{color:#506b61}
+.bento-training{background:#102b38}
+.bento-training .bento-label,.bento-training small{color:#8bb7c6}
+.bento-wave-visual{background:repeating-linear-gradient(168deg,transparent 0 8px,rgba(106,216,189,.12) 9px 10px)}
+.bento-wave-visual span{background:rgba(106,216,189,.75)}
+.bento-wave-visual i{background:rgba(125,182,226,.55)}
+.bento-wave-visual b{border-color:rgba(106,216,189,.28)}
+.bento-audit{background:#112a2a}
+.bento-audit .bento-label,.bento-audit small{color:#a7c8b8}
+.audit-bar{background:rgba(106,216,189,.16)}
+.audit-bar i{background:#6ad8bd}
+.bento-audit:hover .audit-bar{background:#102329}.bento-audit:hover .audit-bar i{background:#6ad8bd}
+.bento-corridor{background:#081319}
+.bento-corridor .bento-label{color:#a7c8b8}
+.bento-corridor p{color:#91a69f}
+.bento-corridor em{color:rgba(106,216,189,.42)}
+.how-it-works{background:#081319;border-color:var(--industrial-line)}
+.how-heading>span,.how-heading p{color:#91a69f}
+.how-heading h2,.how-detail h3{color:#e9eee8}
+.how-heading h2 em{color:rgba(106,216,189,.38)}
+.how-layout{border-color:var(--industrial-line)}
+.how-step-list,.how-step{border-color:var(--industrial-line)}
+.how-step{background:#0a1a20;color:#a9bbb3}
+.how-step>span{color:#718a80}
+.how-step.active,.how-step:hover{background:#6ad8bd;color:#071018}
+.how-step.active>span,.how-step:hover>span{color:#173c35}
+.how-detail-icon{color:#6ad8bd}
+.how-detail-top,.how-detail>p,.how-disclosure{color:#91a69f}
+.how-live-stats>span,.source-status-grid>span,.how-tags>span,.how-route-links>a{border-color:var(--industrial-line);color:#a9bbb3}
+.how-live-stats b,.source-status-grid b{color:#e9eee8}
+.how-tags i{background:#6ad8bd}
+.how-controls{border-color:var(--industrial-line)}
+.how-controls button,.how-cta{border-color:rgba(106,216,189,.35);color:#dce7e1}
+.how-controls button:hover,.how-cta:hover{background:#6ad8bd;color:#071018}
+.industrial-launch{border-color:var(--industrial-line)}
+.industrial-launch h2{color:#e9eee8}
+.industrial-launch p{color:#91a69f}
+.industrial-launch>a{border-color:rgba(106,216,189,.26);background:#0b1a20}
+.industrial-launch>a:hover{background:#6ad8bd;color:#071018}
+.industrial-footer{background:#081319}
+.footer-brand>a,.footer-link-group>a{color:#dce7e1}
+.footer-brand>a svg{color:#6ad8bd}
+.footer-brand p,.footer-link-group>span,.footer-link-group small,.footer-audit>small{color:#829b91}
+.footer-link-group>a:hover{color:#6ad8bd}
+.footer-audit>label{color:#91a69f}
+.footer-audit>div,.footer-bottom{border-color:var(--industrial-line)}
+.footer-audit input,.footer-audit button{color:#e9eee8}
+.footer-audit button:hover{background:#6ad8bd;color:#071018}
+.footer-bottom{color:#829b91}
+.industrial-ui .industrial-header-grid,.industrial-ui .main-shell{background:#081319}
+.industrial-ui .industrial-header.is-compact .industrial-logo,.industrial-ui .industrial-header.is-compact .industrial-menu-toggle{background:#081319}
+.industrial-ui .main-shell{background:radial-gradient(ellipse at 80% 12%,rgba(26,74,86,.16),transparent 38%),#081319}
+.industrial-ui .workspace-topline,.industrial-ui .page-heading .eyebrow{color:#829b91}
+.industrial-ui .page-heading h1,.industrial-ui .map-title-group h2,.industrial-ui .panel-title-row h2{color:#e9eee8}
+.industrial-ui .challenge-tag,.industrial-ui .source-context{border-color:var(--industrial-line);color:#a9c4b8;background:#0d1c22}
+.industrial-ui .source-context i{background:#6ad8bd}
+.industrial-ui .dashboard-toolbar,.industrial-ui .metric-card,.industrial-ui .map-card,.industrial-ui .contact-panel,.industrial-ui .control-card,.industrial-ui .sensor-card,.industrial-ui .leaderboard-card,.industrial-ui .esg-card,.industrial-ui .challenge-panel,.industrial-ui .challenge-card{border-color:var(--industrial-line);background:#0d1c22;color:#dce7e1}
+.industrial-ui .metric-card{background:linear-gradient(135deg,#102329,#0d1c22)}
+.industrial-ui .metric-value{color:#e9eee8}
+.industrial-ui .metric-top>span,.industrial-ui .metric-bottom,.industrial-ui .live-indicator,.industrial-ui .feed-state,.industrial-ui .toolbar-time{color:#91a69f}
+.industrial-ui .metric-top i{background:#132a2d}
+.industrial-ui .map-header,.industrial-ui .panel-title-row,.industrial-ui .esg-toolbar,.industrial-ui .app-footer{border-color:var(--industrial-line)}
+.industrial-ui .control-card h3,.industrial-ui .contact-panel h3,.industrial-ui .sensor-card h3,.industrial-ui .leaderboard-card h3{color:#dce7e1}
+.industrial-ui .primary-button,.industrial-ui .map-expand,.industrial-ui .print-button,.industrial-ui .esg-back,.industrial-ui .challenge-control button{border-color:rgba(106,216,189,.28);background:#102329;color:#dce7e1}
+.industrial-ui .primary-button:hover,.industrial-ui .map-expand:hover,.industrial-ui .print-button:hover,.industrial-ui .esg-back:hover,.industrial-ui .challenge-control button:hover{background:#6ad8bd;color:#071018}
+.industrial-ui .esg-controls input,.industrial-ui .esg-controls select{border-color:var(--industrial-line);background:#081319;color:#e9eee8}
+.industrial-ui .audit-map-legend,.industrial-ui .certificate-empty,.industrial-ui .audit-kv-grid>div,.industrial-ui .audit-provider{border-color:var(--industrial-line)}
+.industrial-ui .live-audit-report h2,.industrial-ui .certificate-empty strong,.industrial-ui .audit-kv-grid strong,.industrial-ui .audit-provider strong{color:#e9eee8}
+.industrial-ui .feed-live-dot,.industrial-ui .tiny-pulse,.live-dot{background:#6ad8bd;box-shadow:none}
+.industrial-ui .map-title-icon{color:#6ad8bd}
+.industrial-ui .map-canvas-wrap{background:#0b2027}
+@media(prefers-reduced-motion:reduce){.signal-marquee-track{animation:none}}

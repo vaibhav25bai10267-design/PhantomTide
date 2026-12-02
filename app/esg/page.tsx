@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, FileDown, MapPin, ShieldAlert, ShieldCheck } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
@@ -8,11 +8,22 @@ import type { CeruleanSlick, GfwSarDetection } from "@/lib/maritime/real-data";
 type Corridor = { id: string; label: string; lat: number; lng: number };
 type Audit = { label: string | null; lat: number; lng: number; radiusKm: number; daysBack: number; verdict: "CLEAR_OF_LIVE_ALERTS" | "REVIEW_REQUIRED" | "PARTIAL_COVERAGE"; ceruleanSlicksInRadius: (CeruleanSlick & { distanceKm: number })[]; gfwDetectionsInRadius: (GfwSarDetection & { distanceKm: number })[]; mpasInRadius: { id: string; name: string; lat: number; lng: number; distanceKm: number; boundaryType: string; source: string }[]; weatherContext: { status: string; waveHeightM: number | null; wavePeriodS: number | null; windSpeedKmh: number | null; cloudCoverPct: number | null; timeUtc: string | null }; providers: { id: string; name: string; status: string; count: number; detail: string }[]; scopeDisclosure: string };
 export default function EsgPage() {
+  const queryApplied = useRef(false);
   const [corridors, setCorridors] = useState<Corridor[]>([]), [selectedCorridor, setSelectedCorridor] = useState("");
   const [lat, setLat] = useState(16.9), [lng, setLng] = useState(72.4), [radiusKm, setRadius] = useState(75), [daysBack, setDaysBack] = useState(14);
   const [audit, setAudit] = useState<Audit | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState(""), [batchReport, setBatchReport] = useState<string[]>([]);
   useEffect(() => { fetch("/api/esg").then(r => r.json()).then(d => setCorridors(d.corridors ?? [])).catch(() => setError("Corridor presets could not be loaded.")); }, []);
   const runAudit = useCallback(async (coords = { lat, lng }, label: string | null = null) => { setLat(coords.lat); setLng(coords.lng); setBusy(true); setError(""); try { const response = await fetch("/api/esg", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...coords, radiusKm, daysBack, label }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error); setAudit(data.audit); } catch (e) { setError(e instanceof Error ? e.message : "Audit request failed."); } finally { setBusy(false); } }, [lat, lng, radiusKm, daysBack]);
+  useEffect(() => {
+    if (queryApplied.current) return;
+    queryApplied.current = true;
+    const params = new URLSearchParams(window.location.search);
+    const queryLat = Number(params.get("lat"));
+    const queryLng = Number(params.get("lng"));
+    if (params.has("lat") && params.has("lng") && Number.isFinite(queryLat) && Number.isFinite(queryLng) && queryLat >= 6 && queryLat <= 24 && queryLng >= 66 && queryLng <= 96) {
+      void runAudit({ lat: queryLat, lng: queryLng }, "Quick coordinate review");
+    }
+  }, [runAudit]);
   const pickPoint = useCallback((nextLat: number, nextLng: number) => { void runAudit({ lat: Number(nextLat.toFixed(4)), lng: Number(nextLng.toFixed(4)) }, "Map selection"); }, [runAudit]);
   async function importCsv(file?: File) { if (!file) return; const rows = (await file.text()).split(/\r?\n/).map(r => r.trim()).filter(Boolean).map(r => r.split(",").map(x => x.trim())).filter(r => r.length >= 3 && r[0].toLowerCase() !== "label" && Number.isFinite(Number(r[1])) && Number.isFinite(Number(r[2]))); setBatchReport([]); for (const [label, y, x] of rows) { try { const response = await fetch("/api/esg", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat: Number(y), lng: Number(x), radiusKm, daysBack, label }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error); setBatchReport(prev => [...prev, `${label}: ${data.audit.verdict} (${data.audit.ceruleanSlicksInRadius.length} slicks, ${data.audit.gfwDetectionsInRadius.length} GFW cells)`]); } catch (e) { setBatchReport(prev => [...prev, `${label}: ${e instanceof Error ? e.message : "failed"}`]); } } }
   const mpas = audit?.mpasInRadius.map(m => ({ name: m.name, lat: m.lat, lng: m.lng })) ?? [];

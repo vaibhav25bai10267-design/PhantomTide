@@ -1,6 +1,11 @@
 ﻿import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
+import "./industrial.css";
+import "./maritime-palette.css";
+
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "700", "800", "900"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://phantom-tide.vercel.app"),
@@ -19,7 +24,7 @@ export const viewport: Viewport = { themeColor: "#03050a" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-type="software" className="scroll-smooth">
+    <html lang="en" data-type="software" className={`scroll-smooth ${inter.variable}`}>
       <body>{children}</body>
     </html>
   );
